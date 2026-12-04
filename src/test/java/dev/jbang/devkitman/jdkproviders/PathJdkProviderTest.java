@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.notNullValue;
 
+import java.io.IOException;
 import java.nio.file.Path;
 
 import org.hamcrest.Matchers;
@@ -16,7 +17,7 @@ import dev.jbang.devkitman.Jdk;
 public class PathJdkProviderTest extends BaseTest {
 
 	@Test
-	void testPathProviderFindsInstalledJdkByVersionPattern() {
+	void testPathProviderFindsInstalledJdkByVersionPattern() throws IOException {
 		Path jdkHome = createMockJdkExt(22);
 		environmentVariables.set("PATH", jdkHome.resolve("bin").toString());
 
@@ -24,7 +25,7 @@ public class PathJdkProviderTest extends BaseTest {
 
 		assertThat(jdk, notNullValue());
 		assertThat(jdk.provider(), instanceOf(PathJdkProvider.class));
-		assertThat(jdk.home(), Matchers.is(jdkHome));
+		assertThat(jdk.home(), Matchers.is(jdkHome.toRealPath()));
 		assertThat(jdk.id(), Matchers.is("path"));
 	}
 
