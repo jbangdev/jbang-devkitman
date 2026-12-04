@@ -108,7 +108,7 @@ class TestJreSupport extends BaseTest {
 			Path jdk8 = runtime("jdk8", "1.8.0_442", true);
 			Files.createDirectories(jdk8.resolve("jre"));
 			System.setProperty("java.home", jdk8.resolve("jre").toString());
-			assertEquals(jdk8, provider.getInstalledById("current").home());
+			assertEquals(jdk8.toRealPath(), provider.getInstalledById("current").home());
 			assertTrue(JdkFilter.JDK.matches(provider.getInstalledById("current")));
 		} finally {
 			System.setProperty("java.home", original);
@@ -116,17 +116,17 @@ class TestJreSupport extends BaseTest {
 	}
 
 	@Test
-	void pathWithoutJavacFindsJreOnlyWithFilter() {
+	void pathWithoutJavacFindsJreOnlyWithFilter() throws IOException {
 		Path jre = runtime("runtime", "17.0.2", false);
 		environmentVariables.set("PATH", jre.resolve("bin").toString());
 		PathJdkProvider provider = new PathJdkProvider();
 		assertEquals(0, provider.listInstalled().count());
-		assertEquals(jre, provider.getInstalledById("path", RUNTIME).home());
+		assertEquals(jre.toRealPath(), provider.getInstalledById("path", RUNTIME).home());
 		assertNull(provider.getInstalledByVersion(21, false, RUNTIME));
 	}
 
 	@Test
-	void linkedAndExistingDefaultJreRemainInspectableButCannotBecomeJdkDefault() {
+	void linkedAndExistingDefaultJreRemainInspectableButCannotBecomeJdkDefault() throws IOException {
 		Path jre = runtime("17-jre-jbang", "17.0.2", false);
 		DefaultJdkProvider defaults = new DefaultJdkProvider(config.installPath().resolve("default"),
 				config.installPath());
@@ -136,7 +136,7 @@ class TestJreSupport extends BaseTest {
 		manager.linkToExistingJdk(jre, "runtime", RUNTIME);
 		Jdk.LinkedJdk link = (Jdk.LinkedJdk) manager.getJdk("runtime-linked", RUNTIME);
 		assertNotNull(link);
-		assertEquals(jre, link.linked().home());
+		assertEquals(jre.toRealPath(), link.linked().home());
 		assertNull(manager.getInstalledJdk("runtime-linked"));
 		assertThrows(IllegalArgumentException.class, () -> manager.linkToExistingJdk(jre, "jdkonly"));
 		assertNull(defaults.getAvailableByIdOrToken("default@" + jre, RUNTIME));
