@@ -466,6 +466,25 @@ public class TestJdkManager extends BaseTest {
 	}
 
 	@Test
+	void testBasicProvidersUseMultiHome() {
+		// GitHub runners and setup-java expose JDKs as JAVA_HOME_<version>_<arch>;
+		// the basic providers must pick those up instead of installing a new JDK
+		environmentVariables.getVariables()
+			.keySet()
+			.stream()
+			.filter(k -> k.startsWith("JAVA_HOME_"))
+			.forEach(environmentVariables::remove);
+
+		Path jdkPath = createMockJdkExt(12);
+		environmentVariables.set("JAVA_HOME_12_X64", jdkPath.toString());
+
+		JdkManager jm = jdkManager(JdkProviders.instance().basicNames().toArray(new String[0]));
+		Jdk.InstalledJdk jdk = jm.getOrInstallJdk("12");
+		assertThat(jdk.provider(), instanceOf(MultiHomeJdkProvider.class));
+		assertThat(jdk.home().toString(), endsWith(File.separator + "jdk12"));
+	}
+
+	@Test
 	void testBackwardCompatList() {
 		Arrays.asList("8", "11", "17").forEach(v -> createMockJdk(v, v + ".0.7"));
 		List<Jdk.InstalledJdk> jdks = jdkManager().listInstalledJdks();
