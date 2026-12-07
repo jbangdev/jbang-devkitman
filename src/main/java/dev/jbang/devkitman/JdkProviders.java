@@ -30,12 +30,8 @@ public class JdkProviders {
 
 	/**
 	 * Returns an ordered list of names of a basic set of providers that are needed
-	 * to deliver proper functionality for the JBang tool. This includes
-	 * "multihome", which picks up JDKs pointed to by <code>JAVA_HOME_*</code>
-	 * variables (as set by GitHub runners and the setup-java action), so a
-	 * requested version that is already installed doesn't get downloaded. It comes
-	 * right before "jbang" so the providers in front of it keep precedence. TODO:
-	 * Remove this once JBang defaults to all()
+	 * to deliver proper functionality for the JBang tool. TODO: Remove this once
+	 * JBang defaults to all()
 	 *
 	 * @return a list of provider names
 	 */
