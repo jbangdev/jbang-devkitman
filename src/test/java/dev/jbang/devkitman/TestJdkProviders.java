@@ -19,7 +19,7 @@ public class TestJdkProviders extends BaseTest {
 	void testBasicNames() {
 		assertThat(
 				JdkProviders.instance().basicNames(),
-				contains("current", "default", "javahome", "path", "linked", "jbang"));
+				contains("current", "default", "javahome", "path", "linked", "multihome", "jbang"));
 	}
 
 	@Test
@@ -32,11 +32,11 @@ public class TestJdkProviders extends BaseTest {
 						"javahome",
 						"path",
 						"linked",
+						"multihome",
 						"jbang",
 						"linux",
 						"mac",
 						"mise",
-						"multihome",
 						"scoop",
 						"sdkman",
 						"windows"));
@@ -62,6 +62,7 @@ public class TestJdkProviders extends BaseTest {
 						instanceOf(JavaHomeJdkProvider.class),
 						instanceOf(PathJdkProvider.class),
 						instanceOf(LinkedJdkProvider.class),
+						instanceOf(MultiHomeJdkProvider.class),
 						instanceOf(JBangJdkProvider.class)));
 	}
 
@@ -75,11 +76,11 @@ public class TestJdkProviders extends BaseTest {
 						instanceOf(JavaHomeJdkProvider.class),
 						instanceOf(PathJdkProvider.class),
 						instanceOf(LinkedJdkProvider.class),
+						instanceOf(MultiHomeJdkProvider.class),
 						instanceOf(JBangJdkProvider.class),
 						instanceOf(LinuxJdkProvider.class),
 						instanceOf(MacJdkProvider.class),
 						instanceOf(MiseJdkProvider.class),
-						instanceOf(MultiHomeJdkProvider.class),
 						instanceOf(ScoopJdkProvider.class),
 						instanceOf(SdkmanJdkProvider.class),
 						instanceOf(WindowsJdkProvider.class)));
