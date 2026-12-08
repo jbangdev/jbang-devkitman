@@ -18,9 +18,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
+import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
+import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream;
 import org.junit.jupiter.api.Test;
 
 import dev.jbang.devkitman.jdkinstallers.FoojayJdkInstaller;
@@ -306,12 +306,14 @@ class TestJreSupport extends BaseTest {
 		Path archive = config.installPath().resolve("runtime.zip");
 		Files.createDirectories(archive.getParent());
 		String prefix = OsUtils.isMac() ? "runtime/Contents/Home/" : "runtime/";
-		try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(archive))) {
+		try (ZipArchiveOutputStream zip = new ZipArchiveOutputStream(Files.newOutputStream(archive))) {
 			for (String name : new String[] { "release", "bin/java", "bin/java.exe" }) {
-				zip.putNextEntry(new ZipEntry(prefix + name));
+				ZipArchiveEntry entry = new ZipArchiveEntry(prefix + name);
+				entry.setUnixMode(name.startsWith("bin/") ? 0100755 : 0100644);
+				zip.putArchiveEntry(entry);
 				zip.write((name.equals("release") ? "JAVA_VERSION=\"17.0.2\"\n" : "dummy")
 					.getBytes(StandardCharsets.UTF_8));
-				zip.closeEntry();
+				zip.closeArchiveEntry();
 			}
 		}
 		return archive;
