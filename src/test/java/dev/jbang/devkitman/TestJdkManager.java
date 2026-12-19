@@ -2,6 +2,7 @@ package dev.jbang.devkitman;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.File;
 import java.io.IOException;
@@ -473,6 +474,21 @@ public class TestJdkManager extends BaseTest {
 		assertThat(jdks.stream().map(Jdk::majorVersion).collect(Collectors.toList()), containsInAnyOrder(8, 8, 11, 17));
 		assertThat(jdks.stream().map(Jdk::id).collect(Collectors.toList()),
 				containsInAnyOrder("default", "8-jbang", "11-jbang", "17-jbang"));
+	}
+
+	@Test
+	void testInstallWhenDefaultLinkFails(@TempDir Path root) throws IOException {
+		Path blocked = Files.createFile(root.resolve("blocked"));
+		JdkManager jm = JdkManager.builder()
+			.providers(new DefaultJdkProvider(blocked.resolve("currentjdk"), config.installPath()),
+					createJbangProvider())
+			.build();
+
+		Jdk.InstalledJdk jdk = jm.getOrInstallJdk("21");
+		assertThat(jdk.isInstalled(), is(true));
+		assertThat(jm.getDefaultJdk(), nullValue());
+		assertThat(jm.getDefaultJdkForVersion(jdk.majorVersion()), notNullValue());
+		assertThrows(IllegalStateException.class, () -> jm.setDefaultJdk(jdk));
 	}
 
 	@Test
