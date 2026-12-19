@@ -202,17 +202,7 @@ public class JdkManager implements JdkDistroQuery {
 	}
 
 	private Jdk.@NonNull InstalledJdk ensureInstalled(@NonNull Jdk jdk) {
-		Jdk.InstalledJdk ijdk;
-		if (!jdk.isInstalled()) {
-			Jdk.AvailableJdk ajdk = (Jdk.AvailableJdk) jdk;
-			ijdk = ajdk.install();
-			if (getDefaultJdk() == null) {
-				setDefaultJdk(ijdk);
-			}
-		} else {
-			ijdk = (Jdk.InstalledJdk) jdk;
-		}
-		return ijdk;
+		return jdk.isInstalled() ? (Jdk.InstalledJdk) jdk : ((Jdk.AvailableJdk) jdk).install();
 	}
 
 	/**
@@ -469,7 +459,7 @@ public class JdkManager implements JdkDistroQuery {
 			if (defJdk == null) {
 				Jdk.AvailableJdk newDefJdk = defaultProvider.getAvailableByIdOrToken("default@" + newJdk.home());
 				assert newDefJdk != null : "Internal error, global default JDK should always be available";
-				newDefJdk.install();
+				tryInstallDefault(newDefJdk);
 			}
 			// Check if we have a versioned default Jdk set, if not set the new JDK as
 			// the default for the installed JDK's major version
@@ -478,11 +468,21 @@ public class JdkManager implements JdkDistroQuery {
 			if (defJdkVer == null) {
 				Jdk.AvailableJdk newDefJdk = defaultProvider.getAvailableByIdOrToken(v + "-default@" + newJdk.home());
 				assert newDefJdk != null : "Internal error, versioned default JDK should always be available";
-				newDefJdk.install();
+				tryInstallDefault(newDefJdk);
 			}
 		}
 
 		return newJdk;
+	}
+
+	private void tryInstallDefault(Jdk.@NonNull AvailableJdk jdk) {
+		try {
+			jdk.install();
+		} catch (IllegalStateException e) {
+			// The JDK is usable even when the filesystem doesn't support the default link.
+			LOGGER.log(Level.WARNING, "JDK installed but could not set {0}: {1}",
+					new Object[] { jdk.id(), e.getMessage() });
+		}
 	}
 
 	void uninstallJdk(Jdk.@NonNull InstalledJdk jdk) {
